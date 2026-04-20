@@ -74,6 +74,42 @@ activities = {
         "schedule": "Thursdays, 3:30 PM - 4:30 PM",
         "max_participants": 20,
         "participants": ["alex@mergington.edu"]
+    },
+    "Volleyball Team": {
+        "description": "Competitive volleyball team for all skill levels",
+        "schedule": "Mondays and Wednesdays, 3:30 PM - 5:00 PM",
+        "max_participants": 14,
+        "participants": ["rachel@mergington.edu", "tyler@mergington.edu"]
+    },
+    "Swimming Team": {
+        "description": "Competitive swimming and diving team",
+        "schedule": "Tuesdays, Thursdays, and Saturdays, 4:00 PM - 5:30 PM",
+        "max_participants": 18,
+        "participants": ["chris@mergington.edu"]
+    },
+    "Music Band": {
+        "description": "Learn instrumental music and perform in concerts",
+        "schedule": "Mondays and Thursdays, 3:30 PM - 4:45 PM",
+        "max_participants": 30,
+        "participants": ["maya@mergington.edu", "ethan@mergington.edu"]
+    },
+    "Photography Club": {
+        "description": "Explore photography techniques and share your artistic vision",
+        "schedule": "Fridays, 3:30 PM - 5:00 PM",
+        "max_participants": 15,
+        "participants": ["julia@mergington.edu"]
+    },
+    "Math Club": {
+        "description": "Solve challenging math problems and prepare for competitions",
+        "schedule": "Tuesdays, 3:30 PM - 4:30 PM",
+        "max_participants": 20,
+        "participants": ["kevin@mergington.edu", "nina@mergington.edu"]
+    },
+    "Robotics Club": {
+        "description": "Design and build robots for competitions and projects",
+        "schedule": "Wednesdays and Fridays, 4:00 PM - 5:30 PM",
+        "max_participants": 16,
+        "participants": ["david@mergington.edu"]
     }
 }
 
@@ -98,10 +134,13 @@ def signup_for_activity(activity_name: str, email: str):
     # Get the specific activity
     activity = activities[activity_name]
 
+    # Normalize email to lowercase for case-insensitive comparison
+    email_lower = email.lower()
+    
     # Validate student is not already signed up
-    if email not in activity["participants"]:
-        activity["participants"].append(email)
-        return {"message": f"Signed up {email} for {activity_name}"}
+    if email_lower not in [e.lower() for e in activity["participants"]]:
+        activity["participants"].append(email_lower)
+        return {"message": f"Signed up {email_lower} for {activity_name}"}
     else:
         raise HTTPException(status_code=400, detail="Student is already signed up for this activity")
 
@@ -116,9 +155,13 @@ def unregister_from_activity(activity_name: str, email: str):
     # Get the specific activity
     activity = activities[activity_name]
 
+    # Normalize email to lowercase for case-insensitive comparison
+    email_lower = email.lower()
+    
     # Remove student if they are registered
-    if email in activity["participants"]:
-        activity["participants"].remove(email)
-        return {"message": f"Unregistered {email} from {activity_name}"}
+    matching_email = next((e for e in activity["participants"] if e.lower() == email_lower), None)
+    if matching_email:
+        activity["participants"].remove(matching_email)
+        return {"message": f"Unregistered {email_lower} from {activity_name}"}
     else:
         raise HTTPException(status_code=400, detail="Student is not registered for this activity")
